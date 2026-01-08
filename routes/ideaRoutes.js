@@ -12,12 +12,15 @@ const router = express.Router();
 router.get("/", async (req, res, next) => {
   try {
     const limit = parseInt(req.query._limit);
+    // Sort in a descending order
     const query = Idea.find().sort({ createdAt: -1 });
 
+    // If the limit is a number return at most limit documents
     if (!isNaN(limit)) {
       query.limit(limit);
     }
 
+    // Will get the sorted and limited ideas
     const ideas = await query.exec();
     res.json(ideas);
   } catch (err) {
@@ -72,6 +75,7 @@ router.post("/", protect, async (req, res, next) => {
           ? tags
               .split(",")
               .map((tag) => tag.trim())
+              // .filter(Boolean) to get rid of empty values
               .filter(Boolean)
           : Array.isArray(tags)
           ? tags

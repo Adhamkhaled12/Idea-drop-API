@@ -31,6 +31,7 @@ const ideaSchema = new mongoose.Schema(
   }
 );
 
+// Create a model called Idea from the ideaSchema
 const Idea = mongoose.model("Idea", ideaSchema);
 
 export default Idea;

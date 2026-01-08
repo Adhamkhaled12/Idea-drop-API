@@ -24,10 +24,11 @@ app.use(cookieParser());
 app.use("/api/ideas", ideaRouter);
 app.use("/api/auth", authRouter);
 
-// 404 Fallback, If no match above, it reaches this 404 middleware
+// 404 Fallback, If there is no match to any route
 app.use((req, res, next) => {
   const error = new Error(`Not Found - ${req.originalUrl}`);
   res.status(404);
+  // Now we use next(error) to make it go directly to the error handling middleware which is the errorHandler we have and skip any other middlewares
   next(error);
 });
 
