@@ -19,6 +19,8 @@ router.post("/register", async (req, res, next) => {
     }
 
     const existingUser = await User.findOne({ email });
+
+    // Check if user already exists
     if (existingUser) {
       res.status(400);
       throw new Error("User already exists");
@@ -27,13 +29,17 @@ router.post("/register", async (req, res, next) => {
     const user = await User.create({ name, email, password });
 
     // Create Tokens
+    // payload have the userId, to know which user it is
     const payload = { userId: user._id.toString() };
     const accessToken = await generateToken(payload, "1m");
     const refreshToken = await generateToken(payload, "30d");
 
     // Set Refresh Token in HTTP-Only Cookie
+    // The name of the cookie will be refreshToken and the data is the value we have in refreshToken
     res.cookie("refreshToken", refreshToken, {
+      // httpOnly true means it can't be accessed through client side Javascript
       httpOnly: true,
+      // The cookie will only be sent over HTTPS connections
       secure: process.env.NODE_ENV === "production",
       sameSite: "none",
       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
@@ -53,7 +59,7 @@ router.post("/register", async (req, res, next) => {
 });
 
 // @route   POST /api/auth/login
-// @desc    Login a user
+// @desc    Authenticate User
 // @access  Public
 router.post("/login", async (req, res, next) => {
   try {
@@ -67,6 +73,7 @@ router.post("/login", async (req, res, next) => {
 
     // Find user
     const user = await User.findOne({ email });
+
     if (!user) {
       res.status(401);
       throw new Error("Invalid credentials");
@@ -74,6 +81,7 @@ router.post("/login", async (req, res, next) => {
 
     // Check if password matches
     const isMatch = await user.matchPassword(password);
+
     if (!isMatch) {
       res.status(401);
       throw new Error("Invalid credentials");
@@ -109,6 +117,7 @@ router.post("/login", async (req, res, next) => {
 // @desc    Logout user & clear token cookie
 // @access  Private
 router.post("/logout", (req, res) => {
+  // this creates a new cookie that expires now
   res.clearCookie("refreshToken", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -119,10 +128,11 @@ router.post("/logout", (req, res) => {
 });
 
 // @route   POST /api/auth/refresh
-// @desc    Issue a new access token using refresh token
-// @access  Public (but requires valid refresh token in cookie)
+// @desc    Generate new access token from refresh token
+// @access  Public (Needs valid refresh token in cookie)
 router.post("/refresh", async (req, res, next) => {
   try {
+    // Get the refresh token from cookie
     const token = req.cookies?.refreshToken;
     console.log("Refreshing token...");
 
@@ -131,6 +141,7 @@ router.post("/refresh", async (req, res, next) => {
       throw new Error("Refresh token missing");
     }
 
+    // Get the payload because it has inside it the userId
     const { payload } = await jwtVerify(token, JWT_SECRET);
 
     const user = await User.findById(payload.userId);

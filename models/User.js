@@ -26,8 +26,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash Password before saving
+// Hash Passwords before saving
 userSchema.pre("save", async function (next) {
+  // Check if not modified then we won't do anything
   if (!this.isModified("password")) return next();
 
   const salt = await bcrypt.genSalt(10);

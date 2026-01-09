@@ -149,7 +149,7 @@ router.put("/:id", protect, async (req, res, next) => {
       throw new Error("Not authorized to update this idea");
     }
 
-    const { title, summary, description, tags } = req.body;
+    const { title, summary, description, tags } = req.body || {};
 
     if (!title || !summary || !description) {
       res.status(400);
